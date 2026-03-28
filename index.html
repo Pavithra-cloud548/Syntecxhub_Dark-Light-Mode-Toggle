@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSE Hub - Computer Science Engineering</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --bg-secondary: #111827;
+      --fg: #e8eaed;
+      --fg-muted: #8b95a5;
+      --accent: #00d4aa;
+      --accent-glow: rgba(0, 212, 170, 0.3);
+      --card: #151c2c;
+      --border: #1e293b;
+      --code-bg: #0d1117;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-secondary: #ffffff;
+      --fg: #0f172a;
+      --fg-muted: #64748b;
+      --accent: #0891b2;
+      --accent-glow: rgba(8, 145, 178, 0.2);
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --code-bg: #f1f5f9;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background-color: var(--bg);
+      color: var(--fg);
+      transition: background-color 0.5s cubic-bezier(0.4, 0, 0.2, 1), 
+                  color 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.4;
+      z-index: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.5;
+      z-index: 0;
+      transition: all 0.8s ease;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 400px;
+      height: 400px;
+      background: var(--accent);
+      top: -100px;
+      right: -100px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: var(--accent);
+      bottom: -50px;
+      left: -50px;
+      animation-delay: -10s;
+      opacity: 0.3;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(30px, -30px) scale(1.05); }
+      50% { transform: translate(-20px, 20px) scale(0.95); }
+      75% { transform: translate(20px, 30px) scale(1.02); }
+    }
+
+   
+    .toggle-container {
+      position: relative;
+      width: 80px;
+      height: 40px;
+    }
+
+    .toggle-input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 40px;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      height: 28px;
+      width: 28px;
+      left: 4px;
+      bottom: 4px;
+      background: var(--accent);
+      border-radius: 50%;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    .toggle-input:checked + .toggle-slider::before {
+      transform: translateX(40px);
+    }
+
+    .toggle-slider:hover {
+      border-color: var(--accent);
+    }
+
+    .toggle-icons {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      pointer-events: none;
+    }
+
+    .toggle-icon {
+      width: 16px;
+      height: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .icon-moon {
+      color: var(--fg);
+      opacity: 0.6;
+    }
+
+    .icon-sun {
+      color: var(--fg);
+      opacity: 0.6;
+    }
+
+    .toggle-input:not(:checked) ~ .toggle-icons .icon-moon {
+      opacity: 1;
+      color: var(--bg);
+    }
+
+    .toggle-input:checked ~ .toggle-icons .icon-sun {
+      opacity: 1;
+      color: var(--bg);
+    }
+
+    
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: all 0.4s ease;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .code-content {
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    .code-content code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .code-keyword { color: #ff79c6; }
+    .code-function { color: var(--accent); }
+    .code-string { color: #f1fa8c; }
+    .code-comment { color: var(--fg-muted); font-style: italic; }
+    .code-number { color: #bd93f9; }
+
+    [data-theme="light"] .code-keyword { color: #d946ef; }
+    [data-theme="light"] .code-string { color: #eab308; }
+    [data-theme="light"] .code-number { color: #7c3aed; }
+
+    
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      background: var(--accent-glow);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+      background: var(--accent);
+    }
+
+    .feature-card:hover .feature-icon svg {
+      color: var(--bg);
+    }
+
+    
+    .stat-item {
+      text-align: center;
+      padding: 24px;
+    }
+
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    
+    .nav-link {
+      position: relative;
+      color: var(--fg-muted);
+      transition: color 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--fg);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.5s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px var(--accent-glow);
+    }
+
+    .btn-primary:hover::before {
+      transform: translateX(100%);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+  
+    .terminal-cursor {
+      display: inline-block;
+      width: 10px;
+      height: 20px;
+      background: var(--accent);
+      animation: blink 1s step-end infinite;
+      margin-left: 4px;
+      vertical-align: text-bottom;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    *:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+
+  <header class="fixed top-0 left-0 right-0 z-50 backdrop-blur-md" style="background: rgba(10, 14, 23, 0.8);">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background: var(--accent);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--bg);">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        </div>
+        <span class="text-xl font-bold">CSE<span style="color: var(--accent);">Hub</span></span>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-8">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#resources" class="nav-link">Resources</a>
+        <a href="#community" class="nav-link">Community</a>
+      </nav>
+
+      <div class="flex items-center gap-4">
+        <!-- Theme Toggle -->
+        <label class="toggle-container" aria-label="Toggle dark/light mode">
+          <input type="checkbox" class="toggle-input" id="themeToggle">
+          <span class="toggle-slider"></span>
+          <div class="toggle-icons">
+            <svg class="toggle-icon icon-moon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="toggle-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </div>
+        </label>
+        <button class="btn-primary hidden sm:block">Get Started</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+    <!-- Hero Section -->
+    <section class="min-h-screen flex items-center pt-20">
+      <div class="max-w-7xl mx-auto px-6 py-20 grid lg:grid-cols-2 gap-12 items-center">
+        <div class="reveal">
+          <div class="mono text-sm mb-4" style="color: var(--accent);">
+            <span class="opacity-60">$</span> welcome_to --future
+            <span class="terminal-cursor"></span>
+          </div>
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+            Build the Future with
+            <span style="color: var(--accent);"> Computer Science</span>
+          </h1>
+          <p class="text-lg mb-8" style="color: var(--fg-muted); max-width: 520px;">
+            Master algorithms, systems, and software engineering. From data structures to distributed systems, we've got you covered.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <button class="btn-primary">Explore Courses</button>
+            <button class="px-6 py-3 rounded-lg font-semibold transition-all hover:bg-opacity-10" 
+                    style="border: 2px solid var(--border); color: var(--fg);">
+              View Documentation
+            </button>
+          </div>
+        </div>
+
+        <div class="reveal" style="transition-delay: 0.2s;">
+          <div class="code-block">
+            <div class="code-header">
+              <div class="code-dot" style="background: #ff5f56;"></div>
+              <div class="code-dot" style="background: #ffbd2e;"></div>
+              <div class="code-dot" style="background: #27ca40;"></div>
+              <span class="mono text-sm ml-3" style="color: var(--fg-muted);">algorithm.py</span>
+            </div>
+            <div class="code-content">
+              <code>
+<span class="code-keyword">def</span> <span class="code-function">binary_search</span>(arr, target):
+    <span class="code-comment"># O(log n) search complexity</span>
+    left, right = <span class="code-number">0</span>, len(arr) - <span class="code-number">1</span>
+    
+    <span class="code-keyword">while</span> left <= right:
+        mid = (left + right) // <span class="code-number">2</span>
+        <span class="code-keyword">if</span> arr[mid] == target:
+            <span class="code-keyword">return</span> mid
+        <span class="code-keyword">elif</span> arr[mid] < target:
+            left = mid + <span class="code-number">1</span>
+        <span class="code-keyword">else</span>:
+            right = mid - <span class="code-number">1</span>
+    
+    <span class="code-keyword">return</span> -<span class="code-number">1</span>
+              </code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    
+    <section class="py-16" style="background: var(--card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 reveal">
+          <div class="stat-item">
+            <div class="stat-number" data-target="500">0</div>
+            <div style="color: var(--fg-muted);">Courses Available</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" data-target="150">0</div>
+            <div style="color: var(--fg-muted);">Expert Instructors</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" data-target="50">0</div>
+            <div style="color: var(--fg-muted);">k+ Active Learners</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" data-target="98">0</div>
+            <div style="color: var(--fg-muted);">% Success Rate</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-24">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="text-center mb-16 reveal">
+          <h2 class="text-3xl sm:text-4xl font-bold mb-4">Core Learning Paths</h2>
+          <p class="text-lg" style="color: var(--fg-muted); max-width: 600px; margin: 0 auto;">
+            Comprehensive curriculum designed by industry experts to prepare you for real-world challenges.
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div class="feature-card reveal">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                <path d="M2 17l10 5 10-5"/>
+                <path d="M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Data Structures</h3>
+            <p style="color: var(--fg-muted);">Arrays, trees, graphs, and hash tables. Master the building blocks of efficient algorithms.</p>
+          </div>
+
+          <div class="feature-card reveal" style="transition-delay: 0.1s;">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 6v6l4 2"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Algorithm Analysis</h3>
+            <p style="color: var(--fg-muted);">Big O notation, sorting, searching, and dynamic programming techniques.</p>
+          </div>
+
+          <div class="feature-card reveal" style="transition-delay: 0.2s;">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                <path d="M8 21h8"/>
+                <path d="M12 17v4"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Operating Systems</h3>
+            <p style="color: var(--fg-muted);">Process management, memory allocation, and concurrent programming concepts.</p>
+          </div>
+
+          <div class="feature-card reveal" style="transition-delay: 0.3s;">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                <path d="M22 6l-10 7L2 6"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Computer Networks</h3>
+            <p style="color: var(--fg-muted);">TCP/IP, routing protocols, network security, and distributed systems design.</p>
+          </div>
+
+          <div class="feature-card reveal" style="transition-delay: 0.4s;">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+                <ellipse cx="12" cy="5" rx="9" ry="3"/>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Database Systems</h3>
+            <p style="color: var(--fg-muted);">SQL, NoSQL, query optimization, and transaction management principles.</p>
+          </div>
+
+          <div class="feature-card reveal" style="transition-delay: 0.5s;">
+            <div class="feature-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--accent);">
+                <path d="M12 2a10 10 0 1 0 10 10H12V2z"/>
+                <path d="M20 12a8 8 0 0 0-8-8v8h8z"/>
+              </svg>
+            </div>
+            <h3 class="text-xl font-semibold mb-3">Machine Learning</h3>
+            <p style="color: var(--fg-muted);">Neural networks, deep learning, and AI model deployment strategies.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resources" class="py-24" style="background: var(--card);">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <div class="reveal">
+            <h2 class="text-3xl sm:text-4xl font-bold mb-6">Interactive Code Playground</h2>
+            <p class="mb-6" style="color: var(--fg-muted);">
+              Practice coding in real-time with our integrated development environment. Compile, run, and debug code in multiple languages.
+            </p>
+            <ul class="space-y-4">
+              <li class="flex items-center gap-3">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center" style="background: var(--accent-glow);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="color: var(--accent);">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <span>Support for Python, Java, C++, JavaScript</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center" style="background: var(--accent-glow);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="color: var(--accent);">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <span>Real-time compilation and output</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <div class="w-6 h-6 rounded-full flex items-center justify-center" style="background: var(--accent-glow);">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" style="color: var(--accent);">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <span>AI-powered code suggestions</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="reveal" style="transition-delay: 0.2s;">
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dot" style="background: #ff5f56;"></div>
+                <div class="code-dot" style="background: #ffbd2e;"></div>
+                <div class="code-dot" style="background: #27ca40;"></div>
+                <span class="mono text-sm ml-3" style="color: var(--fg-muted);">main.cpp</span>
+              </div>
+              <div class="code-content">
+                <code>
+<span class="code-keyword">#include</span> <span class="code-string">&lt;iostream&gt;</span>
+<span class="code-keyword">using namespace</span> std;
+
+<span class="code-keyword">class</span> <span class="code-function">Solution</span> {
+<span class="code-keyword">public</span>:
+    <span class="code-keyword">int</span> <span class="code-function">fibonacci</span>(<span class="code-keyword">int</span> n) {
+        <span class="code-keyword">if</span> (n <= <span class="code-number">1</span>) <span class="code-keyword">return</span> n;
+        <span class="code-keyword">return</span> fibonacci(n - <span class="code-number">1</span>) 
+             + fibonacci(n - <span class="code-number">2</span>);
+    }
+};
+
+<span class="code-keyword">int</span> <span class="code-function">main</span>() {
+    Solution sol;
+    cout << sol.fibonacci(<span class="code-number">10</span>);
+    <span class="code-comment">// Output: 55</span>
+    <span class="code-keyword">return</span> <span class="code-number">0</span>;
+}
+                </code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <footer class="py-12 border-t" style="border-color: var(--border);">
+    <div class="max-w-7xl mx-auto px-6 text-center">
+      <p style="color: var(--fg-muted);">
+        Built with passion for Computer Science Education
+      </p>
+      <p class="mono text-sm mt-2" style="color: var(--accent);">
+        v2.0.24 | MIT License
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    
+    const themeToggle = document.getElementById('themeToggle');
+    const header = document.querySelector('header');
+    
+    function getSystemTheme() {
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      themeToggle.checked = theme === 'light';
+      
+     
+      if (theme === 'light') {
+        header.style.background = 'rgba(248, 250, 252, 0.85)';
+      } else {
+        header.style.background = 'rgba(10, 14, 23, 0.8)';
+      }
+    }
+
+  
+    const savedTheme = localStorage.getItem('cse-hub-theme');
+    const initialTheme = savedTheme || getSystemTheme();
+    applyTheme(initialTheme);
+
+
+    themeToggle.addEventListener('change', () => {
+      const newTheme = themeToggle.checked ? 'light' : 'dark';
+      applyTheme(newTheme);
+      localStorage.setItem('cse-hub-theme', newTheme);
+    });
+
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      if (!localStorage.getItem('cse-hub-theme')) {
+        applyTheme(e.matches ? 'dark' : 'light');
+      }
+    });
+
+    
+    const revealElements = document.querySelectorAll('.reveal');
+    
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    
+    const statNumbers = document.querySelectorAll('.stat-number');
+    
+    const animateStats = (entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const target = parseInt(entry.target.getAttribute('data-target'));
+          animateNumber(entry.target, target);
+          statsObserver.unobserve(entry.target);
+        }
+      });
+    };
+
+    const statsObserver = new IntersectionObserver(animateStats, {
+      threshold: 0.5
+    });
+
+    function animateNumber(element, target) {
+      const duration = 2000;
+      const startTime = performance.now();
+      
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const easeProgress = 1 - Math.pow(1 - progress, 3);
+        const current = Math.floor(easeProgress * target);
+        
+        element.textContent = current;
+        
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          element.textContent = target;
+        }
+      }
+      
+      requestAnimationFrame(update);
+    }
+
+    statNumbers.forEach(stat => statsObserver.observe(stat));
+
+    
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
